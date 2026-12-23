@@ -1,4 +1,6 @@
+
 from collections.abc import Generator
+from pathlib import Path
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -6,11 +8,20 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from app.config import settings
 
 
-connect_args = (
-    {"connect_timeout": 5}
-    if settings.database_url.startswith("mysql")
-    else {}
-)
+connect_args = {}
+
+if settings.database_url.startswith("mysql"):
+    connect_args = {
+        "connect_timeout": 10,
+        "ssl": {
+            "ca": str(
+                Path(__file__).resolve().parent.parent
+                / "certs"
+                / "isrgrootx1.pem"
+            ),
+            "check_hostname": True,
+        },
+    }
 
 engine = create_engine(
     settings.database_url,
